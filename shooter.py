@@ -23,6 +23,7 @@ class Shooter(Subsystem):
         config.closedLoop.feedForward.kS(kS)
         config.closedLoop.feedForward.kV(kV)
         config.closedLoop.feedForward.kA(kA)
+        
 
         self.motor.configure(
             config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters
@@ -54,5 +55,8 @@ class Shooter(Subsystem):
             config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters
         )
 
-    def activateShooter(self) -> None:
-        self.motor.set(0.7)
+    def activateShooter(self, speed:float) -> None:
+        self.motor.set(speed)
+        
+
+    

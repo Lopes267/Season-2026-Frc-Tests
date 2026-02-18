@@ -12,7 +12,8 @@ from intake import Intake
 from pathplannerlib.auto import AutoBuilder
 from wpilib import SmartDashboard, SendableChooser
 from wpilib.interfaces import GenericHID
-
+from shooter import Shooter
+from camera import Pixy2
 
 class Robot(TimedCommandRobot):
     autonomous: Optional[Command] = None
@@ -20,6 +21,7 @@ class Robot(TimedCommandRobot):
     intake: Intake = Intake()
     autoChooser: SendableChooser = AutoBuilder.buildAutoChooser()
     driverJoystick: GenericHID = GenericJoystick(constants.kJoystickDriverPort)
+    shooter = Shooter()
 
     def robotInit(self) -> None:
         self.autoChooser.addOption("Basic Auto", BasicAuto(self.drivetrain))
@@ -45,7 +47,14 @@ class Robot(TimedCommandRobot):
                 self.driverJoystick.getRightXAxis(),
             )
         )
-        
+        self.pixy = Pixy2()
+
+    def robotPeriodic(self):
+        if self.driverJoystick.getRawButton(3):
+            self.shooter.activateShooter(self.driverJoystick.getRawAxis(4))
+        else:
+            self.shooter.activateShooter(0)    
+        self.pixy.periodic
     def autonomousInit(self) -> None:
         self.autonomous = self.autoChooser.getSelected()
         self.autonomous.schedule()

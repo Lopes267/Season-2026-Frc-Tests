@@ -9,7 +9,8 @@ from wpinet import PortForwarder
 from photonlibpy.targeting.photonTrackedTarget import PhotonTrackedTarget
 from wpimath.units import degreesToRadians
 from wpilib import RobotBase
-
+from wpilib import I2C,SmartDashboard
+import time
 class Camera(ABC):
     @abstractmethod
     def getYawFromTag(self, tag: int) -> float:
@@ -83,8 +84,37 @@ class LimelightCamera(Camera):
     def getYawAndRangeFromTag(self, tag: int) -> Tuple[float, float]:
         return 0, 0
 
-class Pixy2(Camera):
-    pass
+class Pixy2(Subsystem):
+
+    def __init__(self):
+        super().__init__()
+        self.i2c = I2C(I2C.Port.kOnboard, 0x54)
+        self.quantidade = 0
+
+    def getBlocks(self):
+
+        
+        request = bytearray([0xae, 0xc1, 0x20, 0x02, 0xff, 0xff])
+        self.i2c.writeBulk(request)
+
+        buffer = bytearray(32)
+        error = self.i2c.readOnly(buffer)
+
+        if error:
+            return 0
+
+        
+        if buffer[0] == 0xae and buffer[1] == 0xc1:
+            return buffer[5]  
+
+        return 0
+
+    def periodic(self):
+
+        self.quantidade = self.getBlocks()
+
+        SmartDashboard.putBoolean("Tem Bola", self.quantidade > 0)
+        SmartDashboard.putNumber("Quantidade de Bolas", self.quantidade)
 
 
 class DriverCamera(Camera):
